@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Video Downloader — Download Videos from YouTube, Facebook, TikTok &amp; Instagram</title>
+<meta name="description" content="Free online video downloader. Paste a link from YouTube, Facebook, TikTok, Instagram or any site and download the video in 1080p, 720p, 480p, 360p, or as MP3 audio. No sign-up, no software to install." />
+<meta name="keywords" content="video download, YouTube video download, Facebook video download, TikTok video download, Instagram video download, download video online, MP3 download" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" id="canonical-link" href="https://video-downloader.onrender.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Video Downloader — Download Videos from Any Site" />
+<meta property="og:description" content="Paste a video link, pick 1080p, 720p, 480p, 360p or MP3, and download. Free, no sign-up." />
+<meta property="og:url" content="https://video-downloader.onrender.com/" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Video Downloader — Download Videos from Any Site" />
+<meta name="twitter:description" content="Paste a video link, pick a quality, and download. Free, no sign-up." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Video Downloader","applicationCategory":"MultimediaApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free online video downloader for YouTube, Facebook, TikTok, Instagram and other public videos. Download in 1080p, 720p, 480p, 360p, or as MP3 audio."}
+</script>
+<!-- Google Analytics (optional): set your Measurement ID, e.g. window.GA_ID = "G-XXXXXXX"; leave empty to disable. -->
+<script>window.GA_ID = ""; window.BACKEND_URL = window.BACKEND_URL || "";</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f4f6f3; --surface:#ffffff; --surface2:#eef2ee; --ink:#15211c; --muted:#5c6d64;
+    --line:#dce4dd; --accent:#0c7a5c; --accent-ink:#ffffff; --accent-soft:#e0f2ea;
+    --warn:#b45309; --warn-soft:#fdf0dc; --danger:#c22f2f;
+    --ad-bg:#fbf7ea; --ad-line:#d9c98a; --ad-ink:#7a6414;
+    --shadow:0 10px 30px rgba(21,33,28,.08);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1310; --surface:#151d19; --surface2:#1b2520; --ink:#e8f0ea; --muted:#9db0a4;
+      --line:#27332c; --accent:#2fbf97; --accent-ink:#06231a; --accent-soft:#123128;
+      --warn:#f0b35e; --warn-soft:#2e2413; --danger:#ff7a6b;
+      --ad-bg:#221d10; --ad-line:#57491f; --ad-ink:#d9c26a;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-size:16px;line-height:1.55}
+  button,[role="button"],select,input:not([type="checkbox"]){min-height:2.75rem}
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem}
+  .brand .mark{width:38px;height:38px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+  .brand .mark svg{width:20px;height:20px}
+  .nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .nav button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 16px;font-size:.95rem;font-weight:600}
+  .nav button.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+  /* ---------- ad slots ---------- */
+  .ad-slot{border:2px dashed var(--ad-line);background:var(--ad-bg);color:var(--ad-ink);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px}
+  .ad-slot .ad-label{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem}
+  .ad-top{margin:18px 0 6px;min-height:96px}
+  .ad-results{margin:18px 0 0;min-height:110px}
+  .ad-side{min-height:260px}
+
+  /* ---------- hero / downloader ---------- */
+  .hero{padding:30px 0 6px;text-align:left}
+  .hero h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.2;margin:0 0 8px;font-weight:700}
+  .hero h1 .hl{color:var(--accent)}
+  .hero p{color:var(--muted);margin:0 0 20px;max-width:640px;font-size:1.05rem}
+  .fetch-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px}
+  .fetch-row{display:flex;gap:10px;flex-wrap:wrap}
+  .fetch-row input[type="url"]{flex:1 1 260px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:1rem;background:var(--bg);color:var(--ink);font-family:inherit}
+  .fetch-row input[type="url"]:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .btn-accent{background:var(--accent);color:var(--accent-ink);border:none;border-radius:12px;padding:12px 22px;font-size:1rem;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+  .btn-accent:disabled{opacity:.55;cursor:wait}
+  .samples{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.88rem;color:var(--muted)}
+  .samples button{min-height:2.25rem;border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 12px;font-size:.85rem}
+  .samples button:hover{color:var(--accent);border-color:var(--accent)}
+  .fetch-msg{margin-top:12px;font-size:.95rem;display:none}
+  .fetch-msg.err{color:var(--danger);display:block}
+  .fetch-msg.ok{color:var(--accent);display:block}
+  .progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:12px;display:none}
+  .progress i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:1fr;gap:22px;margin-top:26px}
+  @media (min-width:960px){ .layout{grid-template-columns:minmax(0,1fr) 300px} }
+  .side{display:flex;flex-direction:column;gap:18px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .panel h3{margin:0 0 10px;font-size:1rem}
+  .panel p{margin:0;color:var(--muted);font-size:.92rem}
+
+  /* ---------- result ---------- */
+  .result{display:none;margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+  .result.show{display:block}
+  .result-head{display:grid;grid-template-columns:1fr}
+  @media (min-width:640px){ .result-head{grid-template-columns:300px 1fr} }
+  .thumb{position:relative;min-height:170px;background:
+      radial-gradient(circle at 25% 30%, rgba(255,255,255,.35), transparent 42%),
+      linear-gradient(135deg,#134e3e,#0c7a5c 55%,#d97706 130%);display:grid;place-items:center}
+  .thumb .play{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:#0c7a5c}
+  .thumb .dur{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.72);color:#fff;font-size:.8rem;padding:2px 8px;border-radius:6px}
+  .thumb .plat{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px}
+  .result-meta{padding:16px 18px}
+  .result-meta h2{margin:0 0 6px;font-size:1.15rem;line-height:1.35}
+  .result-meta .sub{color:var(--muted);font-size:.9rem;margin:0}
+  .fmt-wrap{padding:0 18px 18px}
+  .fmt-title{font-weight:700;margin:14px 0 8px;font-size:.98rem}
+  .fmt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--bg)}
+  .fmt .q{font-weight:800;font-size:1rem;min-width:86px}
+  .fmt .q small{display:block;font-weight:500;color:var(--muted);font-size:.75rem}
+  .fmt .size{color:var(--muted);font-size:.9rem;margin-left:auto}
+  .fmt .badge{font-size:.72rem;font-weight:700;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 9px}
+  .dl-btn{background:var(--accent);color:var(--accent-ink);border:none;border-radius:10px;padding:9px 18px;font-weight:700;font-size:.95rem;min-width:128px}
+  .dl-btn.done{background:var(--surface2);color:var(--muted)}
+  .fmt .bar{flex:1 1 100%;height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;display:none}
+  .fmt .bar i{display:block;height:100%;width:0;background:var(--accent)}
+
+  /* ---------- sections ---------- */
+  section.block{margin-top:38px}
+  section.block h2{font-size:1.35rem;margin:0 0 14px}
+  .sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .site{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px;display:flex;align-items:center;gap:10px;font-weight:600}
+  .site .dot{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.85rem;flex:none}
+  .site small{display:block;font-weight:500;color:var(--muted);font-size:.78rem}
+  .steps{display:grid;grid-template-columns:1fr;gap:12px}
+  @media (min-width:760px){ .steps{grid-template-columns:repeat(3,1fr)} }
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .step .n{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:800;display:grid;place-items:center;margin-bottom:10px}
+  .step h3{margin:0 0 4px;font-size:1.02rem}
+  .step p{margin:0;color:var(--muted);font-size:.93rem}
+  .history-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .history-list li{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.93rem}
+  .history-list .t{font-weight:600}
+  .history-list .m{color:var(--muted);font-size:.85rem;margin-left:auto}
+  .empty{color:var(--muted);font-size:.93rem;border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center}
+
+  /* ---------- admin ---------- */
+  #view-admin{display:none}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .stat .v{font-size:1.7rem;font-weight:800;line-height:1.1}
+  .stat .l{color:var(--muted);font-size:.9rem}
+  .stat .d{font-size:.82rem;font-weight:700;color:var(--accent)}
+  .stat .d.down{color:var(--danger)}
+  .admin-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+  @media (min-width:900px){ .admin-grid{grid-template-columns:2fr 1fr} }
+  .chart-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .chart-box h3{margin:0 0 12px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:.85rem}
+  .table-scroll{overflow-x:auto}
+  .pill{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+  .pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .set-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .set-row:last-child{border-bottom:none}
+  .set-row .txt{flex:1}
+  .set-row .txt b{display:block;font-size:.97rem}
+  .switch{position:relative;width:52px;height:30px;flex:none}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .switch .tr{position:absolute;inset:0;background:var(--surface2);border:1px solid var(--line);border-radius:99px;transition:.2s;pointer-events:none}
+  .switch .tr::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:.2s}
+  .switch input:checked + .tr{background:var(--accent)}
+  .switch input:checked + .tr::after{left:25px;background:#fff}
+  .switch input:focus-visible + .tr{outline:2px solid var(--accent);outline-offset:2px}
+
+  footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.9rem}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:600;box-shadow:var(--shadow);transition:transform .3s;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important;scroll-behavior:auto!important} }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></span>
+      <span>Video Downloader</span>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <button id="nav-home" class="active" type="button">Downloader</button>
+      <button id="nav-admin" type="button">Admin</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ══════════ AD SLOT: TOP BANNER ══════════ -->
+  <div class="ad-slot ad-top" role="complementary" aria-label="Ad space">
+    <span class="ad-label">Ad Space · Top Banner · 728×90</span>
+  </div>
+
+  <!-- ════════════════ VIEW: DOWNLOADER ════════════════ -->
+  <main id="view-home">
+    <div class="hero">
+      <h1>Download from <span class="hl">any site</span></h1>
+      <p>Paste any video link — pick 1080p, 720p, 480p, 360p, or MP3 audio only.</p>
+
+      <div class="fetch-card">
+        <form class="fetch-row" id="fetch-form">
+          <input type="url" id="url-input" placeholder="Paste a video link… e.g. https://www.youtube.com/watch?v=…" aria-label="Video link" />
+          <button class="btn-accent" id="fetch-btn" type="submit">Get Video</button>
+        </form>
+        <div class="samples">
+          <span>Try:</span>
+          <button type="button" data-sample="https://www.youtube.com/watch?v=aqz-KE-bpKQ">YouTube</button>
+          <button type="button" data-sample="https://www.youtube.com/watch?v=aqz-KE-bpKQ">YouTube</button>
+          <button type="button" data-sample="https://www.youtube.com/watch?v=aqz-KE-bpKQ">Sample MP4</button>
+          <button type="button" data-sample="https://www.youtube.com/watch?v=aqz-KE-bpKQ">YouTube</button>
+          <button type="button" data-sample="https://www.youtube.com/watch?v=aqz-KE-bpKQ">Sample MP4</button>
+          <button type="button" data-sample="https://www.youtube.com/watch?v=aqz-KE-bpKQ">Sample MP4</button>
+        </div>
+        <div class="progress" id="fetch-progress"><i></i></div>
+        <p class="fetch-msg" id="fetch-msg" role="status"></p>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div>
+        <!-- result -->
+        <article class="result" id="result" aria-live="polite">
+          <div class="result-head">
+            <div class="thumb">
+              <img id="r-thumb" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none" />
+              <span class="plat" id="r-plat">YouTube</span>
+              <span class="play"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+              <span class="dur" id="r-dur">12:47</span>
+            </div>
+            <div class="result-meta">
+              <h2 id="r-title">Video title</h2>
+              <p class="sub" id="r-sub">Channel · Views · Date</p>
+            </div>
+          </div>
+          <div class="fmt-wrap">
+            <p class="fmt-title">Video</p>
+            <div id="fmt-video"></div>
+            <p class="fmt-title">Audio only</p>
+            <div id="fmt-audio"></div>
+
+            <!-- ══════════ AD SLOT: BELOW RESULTS ══════════ -->
+            <div class="ad-slot ad-results" role="complementary" aria-label="Ad space">
+              <span class="ad-label">Ad Space · Below Results</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- supported sites -->
+        <section class="block">
+          <h2>Supported sites</h2>
+          <div class="sites">
+            <div class="site"><span class="dot" style="background:#e62117">YT</span><span>YouTube<small>Videos · Shorts · Live</small></span></div>
+            <div class="site"><span class="dot" style="background:#1877f2">f</span><span>Facebook<small>Videos · Reels · Watch</small></span></div>
+            <div class="site"><span class="dot" style="background:#c13584">IG</span><span>Instagram<small>Reels · Posts</small></span></div>
+            <div class="site"><span class="dot" style="background:#111">TT</span><span>TikTok<small>No watermark</small></span></div>
+            <div class="site"><span class="dot" style="background:#000">X</span><span>X (Twitter)<small>Post videos</small></span></div>
+            <div class="site"><span class="dot" style="background:#1ab7ea">VM</span><span>Vimeo<small>Public videos</small></span></div>
+            <div class="site"><span class="dot" style="background:#f26522">DM</span><span>Dailymotion<small>Public videos</small></span></div>
+            <div class="site"><span class="dot" style="background:#ff4500">RD</span><span>Reddit<small>Post videos</small></span></div>
+            <div class="site"><span class="dot" style="background:#9146ff">TW</span><span>Twitch<small>Clips · VODs</small></span></div>
+            <div class="site"><span class="dot" style="background:#e60023">P</span><span>Pinterest<small>Video pins</small></span></div>
+            <div class="site"><span class="dot" style="background:#ff5500">SC</span><span>SoundCloud<small>Audio · MP3</small></span></div>
+            <div class="site"><span class="dot" style="background:#0a66c2">in</span><span>LinkedIn<small>Post videos</small></span></div>
+            <div class="site"><span class="dot" style="background:#0c7a5c">+</span><span>Any site<small>Any video link works</small></span></div>
+          </div>
+        </section>
+
+        <!-- how it works -->
+        <section class="block">
+          <h2>How it works</h2>
+          <div class="steps">
+            <div class="step"><div class="n">1</div><h3>Paste the link</h3><p>Copy a video link from any site.</p></div>
+            <div class="step"><div class="n">2</div><h3>Pick a quality</h3><p>1080p to 360p, or MP3 for audio only.</p></div>
+            <div class="step"><div class="n">3</div><h3>Download</h3><p>The file saves straight to your device.</p></div>
+          </div>
+        </section>
+
+        <!-- history -->
+        <section class="block">
+          <h2>Recent downloads</h2>
+          <div class="empty" id="history-empty">No downloads yet.</div>
+          <ul class="history-list" id="history-list"></ul>
+        </section>
+      </div>
+
+      <!-- sidebar -->
+      <aside class="side">
+        <!-- ══════════ AD SLOT: SIDEBAR ══════════ -->
+        <div class="ad-slot ad-side" role="complementary" aria-label="Ad space">
+          <span class="ad-label">Ad Space · Sidebar · 300×250</span>
+        </div>
+        <div class="panel">
+          <h3>Today</h3>
+          <p>Visitors: <b style="color:var(--ink)" id="side-visitors">—</b><br/>Downloads: <b style="color:var(--ink)" id="side-downloads">—</b><br/>Page views: <b style="color:var(--ink)" id="side-pageviews">—</b></p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ════════════════ VIEW: ADMIN ════════════════ -->
+  <main id="view-admin">
+    <div class="hero" style="padding-bottom:0">
+      <h1>Admin <span class="hl">Dashboard</span></h1>
+    </div>
+
+    <div class="stat-grid" style="margin-top:20px">
+      <div class="stat"><div class="v" id="stat-visitors">—</div><div class="l">Total visitors</div><div class="d" id="stat-visitors-today">— today</div></div>
+      <div class="stat"><div class="v" id="stat-downloads">—</div><div class="l">Total downloads</div><div class="d" id="stat-downloads-today">— today</div></div>
+      <div class="stat"><div class="v" id="stat-pageviews">—</div><div class="l">Total page views</div><div class="d">Last 7 days</div></div>
+      <div class="stat"><div class="v" id="stat-top-ref">—</div><div class="l">Top referrer (7 days)</div><div class="d" id="stat-top-page">—</div></div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="chart-box">
+        <h3>Visitors — last 7 days</h3>
+        <svg id="chart" viewBox="0 0 560 220" width="100%" role="img" aria-label="Bar chart of downloads over the last 7 days"></svg>
+      </div>
+      <div class="chart-box">
+        <h3>Top referrers (7 days)</h3>
+        <div id="plat-breakdown"></div>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="chart-box">
+        <h3>Recent downloads</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Time</th><th>Platform</th><th>Quality</th><th>Size</th><th>Status</th></tr></thead>
+            <tbody id="activity-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="chart-box">
+        <h3>Settings</h3>
+        <div class="set-row">
+          <div class="txt"><b>Downloads</b></div>
+          <label class="switch"><input type="checkbox" id="set-downloads" checked /><span class="tr"></span></label>
+        </div>
+        <div class="set-row">
+          <div class="txt"><b>Ads</b></div>
+          <label class="switch"><input type="checkbox" id="set-ads" checked /><span class="tr"></span></label>
+        </div>
+        <div class="set-row">
+          <div class="txt"><b>MP3 conversion</b></div>
+          <label class="switch"><input type="checkbox" id="set-mp3" checked /><span class="tr"></span></label>
+        </div>
+        <div class="set-row">
+          <div class="txt"><b>Max quality 1080p</b></div>
+          <label class="switch"><input type="checkbox" id="set-hd" checked /><span class="tr"></span></label>
+        </div>
+        <div class="set-row">
+          <div class="txt"><b>Maintenance mode</b></div>
+          <label class="switch"><input type="checkbox" id="set-maint" /><span class="tr"></span></label>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>Video Downloader — Download only content you own or have permission for.</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  /* Real backend: same origin when served by Flask; on Netlify set
+     window.BACKEND_URL = "https://<your-render-service>.onrender.com" before this script. */
+  var BACKEND_URL = (window.BACKEND_URL || "").replace(/\/$/, "");
+  function api(path){ return BACKEND_URL + path; }
+  /* Canonical URL follows the real deployment origin. */
+  (function(){
+    var c = document.getElementById("canonical-link");
+    if (c && location.origin && location.origin !== "null") c.href = location.origin + "/";
+    var og = document.querySelector('meta[property="og:url"]');
+    if (og && location.origin && location.origin !== "null") og.setAttribute("content", location.origin + "/");
+  })();
+  /* Google Analytics — only loads when a Measurement ID is set above. */
+  if (window.GA_ID){
+    var ga = document.createElement("script");
+    ga.async = true;
+    ga.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA_ID);
+    document.head.appendChild(ga);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function(){ dataLayer.push(arguments); };
+    gtag("js", new Date()); gtag("config", window.GA_ID);
+  }
+  /* Built-in pageview tracking (backend SQLite, no cookies). */
+  fetch(api("/api/track"), {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ page: location.pathname || "/", referrer: document.referrer || "" })
+  }).catch(function(){});
+  function fmtDur(s){
+    s = Math.round(s || 0);
+    var h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+    var mm = h ? String(m).padStart(2,"0") : String(m);
+    return (h ? h + ":" : "") + mm + ":" + String(sec).padStart(2,"0");
+  }
+
+  /* ---------- view switching ---------- */
+  var viewHome = $("view-home"), viewAdmin = $("view-admin");
+  var navHome = $("nav-home"), navAdmin = $("nav-admin");
+  function show(view){
+    var admin = view === "admin";
+    viewHome.style.display = admin ? "none" : "";
+    viewAdmin.style.display = admin ? "block" : "none";
+    navHome.classList.toggle("active", !admin);
+    navAdmin.classList.toggle("active", admin);
+    window.scrollTo({top:0});
+  }
+  navHome.addEventListener("click", function(){ show("home"); });
+  navAdmin.addEventListener("click", function(){ show("admin"); });
+
+  /* ---------- toast ---------- */
+  var toastEl = $("toast"), toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 3400);
+  }
+
+  /* ---------- platform detection ---------- */
+  var PLATFORMS = [
+    { key:"youtube",   match:["youtube.com","youtu.be"],            name:"YouTube",    color:"#e62117" },
+    { key:"facebook",  match:["facebook.com","fb.watch"],            name:"Facebook",   color:"#1877f2" },
+    { key:"instagram", match:["instagram.com"],                      name:"Instagram",  color:"#c13584" },
+    { key:"tiktok",    match:["tiktok.com"],                         name:"TikTok",     color:"#111111" },
+    { key:"x",         match:["twitter.com","x.com"],                name:"X (Twitter)",color:"#000000" },
+    { key:"vimeo",     match:["vimeo.com"],                          name:"Vimeo",      color:"#1ab7ea" },
+    { key:"dailymotion",match:["dailymotion.com","dai.ly"],          name:"Dailymotion",color:"#f26522" },
+    { key:"reddit",    match:["reddit.com"],                         name:"Reddit",     color:"#ff4500" },
+    { key:"twitch",    match:["twitch.tv"],                          name:"Twitch",     color:"#9146ff" },
+    { key:"pinterest", match:["pinterest.com","pin.it"],             name:"Pinterest",  color:"#e60023" },
+    { key:"soundcloud",match:["soundcloud.com"],                     name:"SoundCloud", color:"#ff5500" },
+    { key:"linkedin",  match:["linkedin.com"],                       name:"LinkedIn",   color:"#0a66c2" },
+    { key:"snapchat",  match:["snapchat.com"],                       name:"Snapchat",   color:"#b8a400" },
+    { key:"tumblr",    match:["tumblr.com"],                         name:"Tumblr",     color:"#36465d" }
+  ];
+  function detect(url){
+    var host = "";
+    try { host = new URL(url).hostname.toLowerCase(); } catch(e){ return null; }
+    for (var i=0;i<PLATFORMS.length;i++){
+      for (var j=0;j<PLATFORMS[i].match.length;j++){
+        if (host.indexOf(PLATFORMS[i].match[j]) !== -1) return PLATFORMS[i];
+      }
+    }
+    return { key:"web", name:"Any Site", color:"#0c7a5c" };
+  }
+
+  var currentVideo = null;
+  var history = [];
+
+  function fmtRow(f, kind){
+    var row = document.createElement("div"); row.className = "fmt";
+    var q = document.createElement("div"); q.className = "q";
+    q.textContent = f.label;
+    var small = document.createElement("small");
+    small.textContent = kind === "audio" ? "Audio · MP3" : ("MP4" + (f.height ? " · " + f.height + "p" : ""));
+    q.appendChild(small);
+    row.appendChild(q);
+    if (f.best){ var b=document.createElement("span"); b.className="badge"; b.textContent="Best quality"; row.appendChild(b); }
+    var size = document.createElement("span"); size.className="size"; size.textContent = f.size || ""; row.appendChild(size);
+    var btn = document.createElement("button"); btn.type="button"; btn.className="dl-btn"; btn.textContent = "Download";
+    btn.addEventListener("click", function(){ realDownload(btn, row, f, kind); });
+    row.appendChild(btn);
+    var bar = document.createElement("div"); bar.className="bar"; var fill=document.createElement("i"); bar.appendChild(fill); row.appendChild(bar);
+    return row;
+  }
+
+  async function realDownload(btn, row, f, kind){
+    if (btn.classList.contains("done") || !currentVideo) return;
+    btn.disabled = true; btn.textContent = "Preparing…";
+    var bar = row.querySelector(".bar"), fill = row.querySelector(".bar i");
+    bar.style.display = "block"; fill.style.width = "2%";
+    try {
+      var res = await fetch(api("/api/download?url=" + encodeURIComponent(currentVideo.url) + "&format_id=" + encodeURIComponent(f.format_id)));
+      var ctype = res.headers.get("content-type") || "";
+      if (!res.ok || ctype.indexOf("application/json") !== -1){
+        var err = {};
+        try { err = await res.json(); } catch(e){}
+        throw new Error(err.message || ("Download failed (HTTP " + res.status + ")"));
+      }
+      var total = parseInt(res.headers.get("content-length") || "0", 10);
+      var reader = res.body.getReader(), chunks = [], received = 0;
+      for (;;){
+        var chunk = await reader.read();
+        if (chunk.done) break;
+        chunks.push(chunk.value);
+        received += chunk.value.length;
+        var pct = total ? Math.round(received/total*100) : Math.min(99, Math.round(received/100000));
+        btn.textContent = "Downloading " + pct + "%";
+        fill.style.width = pct + "%";
+      }
+      var blob = new Blob(chunks, { type: ctype });
+      var disp = res.headers.get("content-disposition") || "";
+      var m = /filename="?([^";]+)"?/.exec(disp);
+      var name = m ? m[1] : (currentVideo.title.replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 60) + "." + (kind === "audio" ? "mp3" : "mp4"));
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
+      fill.style.width = "100%";
+      btn.textContent = "✓ Done"; btn.classList.add("done"); btn.disabled = false;
+      toast("Download started: " + f.label);
+      addHistory(f, kind);
+    } catch(e){
+      fill.style.width = "0"; bar.style.display = "none";
+      btn.disabled = false; btn.textContent = "Download";
+      toast(e.message || "Download failed. Try another quality.");
+    }
+  }
+
+  function addHistory(f, kind){
+    if (!currentVideo) return;
+    history.unshift({ title: currentVideo.title, plat: currentVideo.plat.name, q: f.label, kind: kind, size: f.size, when: new Date() });
+    renderHistory();
+  }
+  function renderHistory(){
+    var list = $("history-list"), empty = $("history-empty");
+    list.innerHTML = "";
+    empty.style.display = history.length ? "none" : "";
+    history.slice(0,8).forEach(function(h){
+      var li = document.createElement("li");
+      var t = document.createElement("span"); t.className="t"; t.textContent = h.title;
+      var m = document.createElement("span"); m.className="m";
+      m.textContent = h.plat + " · " + h.q + " · " + h.size + " · " + h.when.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+      li.appendChild(t); li.appendChild(m); list.appendChild(li);
+    });
+  }
+
+  /* ---------- fetch flow ---------- */
+  var form = $("fetch-form"), input = $("url-input"), fetchBtn = $("fetch-btn");
+  var msg = $("fetch-msg"), prog = $("fetch-progress"), progFill = prog.querySelector("i");
+
+  document.querySelectorAll("[data-sample]").forEach(function(b){
+    b.addEventListener("click", function(){
+      input.value = b.getAttribute("data-sample");
+      form.requestSubmit ? form.requestSubmit() : fetchBtn.click();
+    });
+  });
+
+  form.addEventListener("submit", async function(ev){
+    ev.preventDefault();
+    var url = input.value.trim();
+    msg.className = "fetch-msg"; msg.textContent = "";
+    $("result").classList.remove("show");
+    if (!url){
+      msg.className = "fetch-msg err";
+      msg.textContent = "Please paste a video link first.";
+      input.focus(); return;
+    }
+    if (!/^https?:\/\/.+\..+/i.test(url)){
+      msg.className = "fetch-msg err";
+      msg.textContent = "Please enter a valid link starting with http:// or https://";
+      input.focus(); return;
+    }
+    var plat = detect(url);
+    fetchBtn.disabled = true; fetchBtn.textContent = "Fetching…";
+    prog.style.display = "block"; progFill.style.width = "30%";
+    try {
+      var res = await fetch(api("/api/info?url=" + encodeURIComponent(url)));
+      var data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.message || ("Could not fetch this video (HTTP " + res.status + ")"));
+      progFill.style.width = "100%";
+      showResult(url, plat, data);
+    } catch(e){
+      msg.className = "fetch-msg err";
+      msg.textContent = e.message || "Could not fetch this video. Try another link.";
+    } finally {
+      prog.style.display = "none"; progFill.style.width = "0";
+      fetchBtn.disabled = false; fetchBtn.textContent = "Get Video";
+    }
+  });
+
+  function showResult(url, plat, data){
+    currentVideo = { url:url, plat:plat, title: data.title };
+    $("r-plat").textContent = plat.name;
+    $("r-title").textContent = data.title;
+    $("r-dur").textContent = data.duration ? fmtDur(data.duration) : "";
+    $("r-sub").textContent = (data.uploader ? data.uploader + " · " : "") + plat.name;
+    var thumb = $("r-thumb");
+    if (data.thumbnail){ thumb.src = data.thumbnail; thumb.style.display = "block"; }
+    else { thumb.style.display = "none"; }
+    var fv = $("fmt-video"), fa = $("fmt-audio");
+    fv.innerHTML = ""; fa.innerHTML = "";
+    (data.formats || []).forEach(function(f){
+      (f.kind === "audio" ? fa : fv).appendChild(fmtRow(f, f.kind));
+    });
+    if (!fv.children.length && !fa.children.length){
+      msg.className = "fetch-msg err";
+      msg.textContent = "No downloadable formats found for this video.";
+      return;
+    }
+    $("result").classList.add("show");
+    msg.className = "fetch-msg ok";
+    msg.textContent = "Video found — pick a quality below.";
+    $("result").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  /* ---------- admin: live stats (backend SQLite) ---------- */
+  function drawChart(perDay){
+    var svg = $("chart"), W = 560, H = 220, base = 178, top = 18;
+    var days = perDay.map(function(d){ return { d: d.label, v: d.visitors }; });
+    var max = Math.max.apply(null, days.map(function(d){ return d.v; }).concat([5]));
+    max = Math.ceil(max / 5) * 5;
+    var bw = 46, gap = (W - 40 - days.length*bw) / (days.length - 1);
+    var s = "";
+    [0, Math.round(max/2), max].forEach(function(g){
+      var y = base - (g/max)*(base-top);
+      s += '<line x1="34" x2="' + (W-6) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/>';
+      s += '<text x="30" y="' + (y+4) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + g + '</text>';
+    });
+    days.forEach(function(it, i){
+      var x = 44 + i*(bw+gap), h = (it.v/max)*(base-top), y = base - h;
+      s += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="6" fill="var(--accent)"/>';
+      s += '<text x="' + (x+bw/2) + '" y="' + (y-6) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">' + it.v.toLocaleString("en") + '</text>';
+      s += '<text x="' + (x+bw/2) + '" y="' + (base+18) + '" text-anchor="middle" font-size="11" fill="var(--muted)">' + it.d + '</text>';
+    });
+    svg.innerHTML = s;
+  }
+  function renderReferrers(list){
+    var box = $("plat-breakdown"); box.innerHTML = "";
+    var total = list.reduce(function(a, r){ return a + r.count; }, 0) || 1;
+    if (!list.length){ box.innerHTML = '<p style="color:var(--muted)">No referrer data yet.</p>'; return; }
+    list.forEach(function(r){
+      var pct = Math.round(r.count/total*100);
+      var row = document.createElement("div"); row.style.marginBottom = "12px";
+      var head = document.createElement("div");
+      head.style.cssText = "display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:4px";
+      var n = document.createElement("span"); n.textContent = r.referrer;
+      var v = document.createElement("b"); v.textContent = r.count + " (" + pct + "%)";
+      head.appendChild(n); head.appendChild(v);
+      var track = document.createElement("div");
+      track.style.cssText = "height:9px;background:var(--surface2);border-radius:99px;overflow:hidden";
+      var fill = document.createElement("div");
+      fill.style.cssText = "height:100%;width:" + pct + "%;background:var(--accent);border-radius:99px";
+      track.appendChild(fill);
+      row.appendChild(head); row.appendChild(track);
+      box.appendChild(row);
+    });
+  }
+  function renderActivity(recent){
+    var body = $("activity-body"); body.innerHTML = "";
+    if (!recent.length){
+      body.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">No downloads yet.</td></tr>';
+      return;
+    }
+    recent.forEach(function(a){
+      var tr = document.createElement("tr");
+      var when = a.time ? new Date(a.time).toLocaleString("en-US", {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}) : "—";
+      [when, a.platform, a.quality, "—"].forEach(function(txt){
+        var td = document.createElement("td"); td.textContent = txt; tr.appendChild(td);
+      });
+      var td = document.createElement("td");
+      var pill = document.createElement("span");
+      pill.className = "pill" + (a.status === "done" ? "" : " warn");
+      pill.textContent = a.status === "done" ? "Done" : "Failed";
+      td.appendChild(pill); tr.appendChild(td);
+      body.appendChild(tr);
+    });
+  }
+  function loadAdminStats(){
+    fetch(api("/api/admin/stats")).then(function(r){ return r.json(); }).then(function(d){
+      if (!d.ok) throw new Error("stats unavailable");
+      $("stat-visitors").textContent = d.total_visitors.toLocaleString("en");
+      $("stat-visitors-today").textContent = d.visitors_today.toLocaleString("en") + " today";
+      $("stat-downloads").textContent = d.total_downloads.toLocaleString("en");
+      $("stat-downloads-today").textContent = d.downloads_today.toLocaleString("en") + " today";
+      $("stat-pageviews").textContent = d.total_pageviews.toLocaleString("en");
+      $("stat-top-ref").textContent = d.top_referrers.length ? d.top_referrers[0].referrer : "—";
+      $("stat-top-page").textContent = d.top_pages.length ? ("Top page: " + d.top_pages[0].page) : "";
+      var sv = $("side-visitors"), sd = $("side-downloads"), sp = $("side-pageviews");
+      if (sv) sv.textContent = d.visitors_today.toLocaleString("en");
+      if (sd) sd.textContent = d.downloads_today.toLocaleString("en");
+      if (sp) sp.textContent = d.total_pageviews.toLocaleString("en");
+      drawChart(d.per_day || []);
+      renderReferrers(d.top_referrers || []);
+      renderActivity(d.recent_downloads || []);
+    }).catch(function(){
+      $("stat-visitors").textContent = "—";
+      $("stat-downloads").textContent = "—";
+      drawChart([{label:"Mon",visitors:0},{label:"Tue",visitors:0},{label:"Wed",visitors:0},{label:"Thu",visitors:0},{label:"Fri",visitors:0},{label:"Sat",visitors:0},{label:"Sun",visitors:0}]);
+      renderReferrers([]);
+      renderActivity([]);
+    });
+  }
+  navAdmin.addEventListener("click", loadAdminStats);
+  loadAdminStats();
+
+  /* ---------- admin: settings ---------- */
+  function bindSetting(id, onMsg, offMsg){
+    $(id).addEventListener("change", function(e){ toast(e.target.checked ? onMsg : offMsg); });
+  }
+  bindSetting("set-downloads","Downloads on ","Downloads off ");
+  bindSetting("set-ads","Ads on ","Ads off ");
+  bindSetting("set-mp3","MP3 conversion on ","MP3 conversion off ");
+  bindSetting("set-hd","Max quality: 1080p ","Max quality: 720p ");
+  bindSetting("set-maint","Maintenance mode on ","Maintenance mode off ");
+
+  /* ads toggle actually hides/shows ad slots */
+  $("set-ads").addEventListener("change", function(e){
+    document.querySelectorAll(".ad-slot").forEach(function(el){
+      el.style.display = e.target.checked ? "" : "none";
+    });
+  });
+})();
+</script>
+</body>
+</html>
