@@ -52,7 +52,146 @@ BASE_OPTS = {
     "socket_timeout": 30,
     "retries": 2,
     "extractor_args": {"youtube": {"player_client": ["android", "web"]}},
+    # "no-certifi": make yt-dlp use the system CA store instead of
+    # certifi's bundle, so plain (non-impersonated) requests also work
+    # behind TLS-intercepting egress proxies that use a custom CA.
+    # (curl_cffi still needs certifi installed for impersonation.)
+    "compat_opts": {"no-certifi"},
 }
+
+# --- Login-free bot-check workarounds (no cookies, no accounts) ---
+# YouTube and Vimeo bot-check datacenter IPs ("Sign in to confirm you're
+# not a bot" / "The web client only works when logged-in"). Tested
+# 2026-11-30 with yt-dlp 2026.11.23, no login anywhere:
+#   * YouTube: the "android" player client works intermittently on its
+#     own; adding TLS impersonation (Chrome 131 on Android 14, via
+#     curl_cffi) made it work repeatedly (3/3 + a second video). All
+#     other clients (ios/tv/web/web_creator/mweb/android_vr/
+#     mediaconnect) failed with the bot-check, with or without
+#     impersonation. NOTE: yt-dlp does NOT fall through a player_client
+#     list when the first client fails, so the app retries each client
+#     in its own YoutubeDL call (see _extract_with_fallback).
+#   * Vimeo: the vimeo.com API ("web" client) requires login and the
+#     "android" client cannot fetch new OAuth tokens, but the public
+#     embed player URL player.vimeo.com/video/<id> works without login
+#     — provided the request uses TLS impersonation (without it, the
+#     player config intermittently comes back with no formats).
+#   * po_token is only used by the web-based YouTube clients; the
+#     android client does not need one. Getting one without a login
+#     would need a third-party BotGuard-solving service, which we do
+#     not use.
+try:
+    from yt_dlp.networking.impersonate import ImpersonateTarget
+    _IMP_CHROME_ANDROID = ImpersonateTarget("chrome", "131", "android", "14")
+except Exception:  # noqa: BLE001 - impersonation is optional
+    _IMP_CHROME_ANDROID = None
+
+
+def _is_youtube(url):
+    host = re.sub(r"^https?://(www\.)?", "", url.strip().lower()).split("/")[0]
+    return "youtube.com" in host or "youtu.be" in host
+
+
+def _vimeo_player_url(url):
+    """Rewrite a plain vimeo.com/<id> link to the public embed player URL,
+    which yt-dlp can extract without a login. Returns None for any other
+    Vimeo URL shape (channels, albums, unlisted hashes, ...)."""
+    m = re.match(r"^https?://(?:www\.)?vimeo\.com/(\d+)(?:[?#].*)?$",
+                 url.strip(), re.IGNORECASE)
+    if not m:
+        return None
+    return f"https://player.vimeo.com/video/{m.group(1)}"
+
+
+def _attempt_opts(player_client=None, impersonate=False):
+    """One attempt's yt-dlp options, derived from BASE_OPTS.
+
+    Each attempt is its own retry (retries=0) so a chain of attempts
+    stays bounded in time."""
+    opts = dict(BASE_OPTS)
+    opts["retries"] = 0
+    if player_client is not None:
+        ea = dict(opts.get("extractor_args") or {})
+        yt_ea = dict(ea.get("youtube") or {})
+        yt_ea["player_client"] = player_client
+        ea["youtube"] = yt_ea
+        opts["extractor_args"] = ea
+    if impersonate and _IMP_CHROME_ANDROID is not None:
+        # Must be an ImpersonateTarget object, not a string: yt-dlp
+        # 2026.11.23 asserts on a plain string here.
+        opts["impersonate"] = _IMP_CHROME_ANDROID
+    return opts
+
+
+def _extract_with_fallback(url, *, download=False, dl_opts=None):
+    """Extract (and optionally download) trying login-free workarounds
+    in order until one returns formats.
+
+    Returns (info, filename_or_None); filename is set only when
+    download=True (via prepare_filename, as before). Raises the last
+    yt-dlp error if every attempt fails, so callers keep their existing
+    error mapping. No login, cookies, or account credentials are used
+    by any attempt."""
+    attempts = []  # (label, effective_url, opts)
+    if _is_youtube(url):
+        attempts = [
+            ("youtube android + impersonation",
+             url, _attempt_opts(player_client=["android"], impersonate=True)),
+            ("youtube android",
+             url, _attempt_opts(player_client=["android"])),
+            ("youtube web",
+             url, _attempt_opts(player_client=["web"])),
+        ]
+    else:
+        player_url = _vimeo_player_url(url)
+        if player_url:
+            attempts = [
+                # The player config endpoint is TLS-fingerprint gated:
+                # without impersonation it intermittently returns no
+                # formats; with it, it worked repeatedly.
+                ("vimeo player url + impersonation",
+                 player_url, _attempt_opts(impersonate=True)),
+                ("vimeo player url", player_url, _attempt_opts()),
+                ("vimeo original url", url, _attempt_opts()),
+            ]
+        else:
+            attempts = [("default", url, _attempt_opts())]
+    # Drop impersonated attempts when impersonation is unavailable
+    # (curl_cffi missing), so they don't duplicate a plain attempt.
+    attempts = [a for a in attempts
+                if "impersonate" in a[2] or "impersonation" not in a[0]]
+
+    last_exc = None
+    errors = []
+    for label, eff_url, opts in attempts:
+        if download and dl_opts:
+            opts = dict(opts)
+            opts.update(dl_opts)
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(eff_url, download=download)
+                if not info:
+                    raise RuntimeError("No video found at this link.")
+                if not download and not (info.get("formats") or []):
+                    raise RuntimeError(
+                        "No downloadable formats found for this video.")
+                filename = ydl.prepare_filename(info) if download else None
+            if eff_url != url:
+                info["webpage_url"] = url  # report the user's link
+            log.info("extract ok via %s url=%s", label, url)
+            return info, filename
+        except Exception as exc:  # noqa: BLE001 - try the next attempt
+            last_exc = exc
+            errors.append(exc)
+            log.warning("extract via %s failed url=%s err=%s", label, url, exc)
+    # All attempts failed: report the most specific error, not just the
+    # last one. (E.g. for Vimeo the final "original url" attempt always
+    # fails with login_required, which would hide a more accurate DRM
+    # error from the player-url attempts.)
+    for exc in errors:
+        if _clean_error(exc)[0] != "login_required":
+            raise exc
+    raise last_exc
 
 
 def _clean_error(exc):
@@ -65,6 +204,8 @@ def _clean_error(exc):
         return any(re.search(r"\b" + re.escape(w) + r"\b", low) for w in words)
     if "unsupported url" in low or "no video" in low or "not a valid" in low:
         return "unsupported", "This link is not supported. Paste a link to a public video."
+    if "no downloadable formats" in low:
+        return "unsupported", "No downloadable formats found for this video."
     if "http error 404" in low or "http error 410" in low or has("removed", "deleted"):
         return "unavailable", "This video is unavailable or has been removed."
     if has("private"):
@@ -258,10 +399,8 @@ def api_info():
     if not _valid_url(url):
         return jsonify({"ok": False, "error": "invalid",
                         "message": "Please enter a valid link starting with http:// or https://"}), 400
-    opts = dict(BASE_OPTS)
     try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=False)
+        info, _ = _extract_with_fallback(url)
     except Exception as exc:  # noqa: BLE001 - surface as clean API error
         code, message = _clean_error(exc)
         log.warning("info failed url=%s code=%s err=%s", url, code, exc)
@@ -324,20 +463,17 @@ def api_download():
         }]
         ext = "mp4"
 
-    opts = dict(BASE_OPTS)
-    opts.update({
+    dl_opts = {
         "format": fmt,
         "outtmpl": os.path.join(tmpdir, "%(title).80s.%(ext)s"),
         "postprocessors": postprocessors,
-        "merge_output_format": "mp4" if not is_audio else None,
         "restrictfilenames": True,
-    })
-    opts.pop("merge_output_format", None) if is_audio else None
+    }
+    if not is_audio:
+        dl_opts["merge_output_format"] = "mp4"
 
     try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=True)
-            filename = ydl.prepare_filename(info)
+        info, filename = _extract_with_fallback(url, download=True, dl_opts=dl_opts)
         # Post-processing may change the extension (mp4/mp3).
         base, _ = os.path.splitext(filename)
         candidates = [filename, base + "." + ext]

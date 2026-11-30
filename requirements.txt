@@ -2,3 +2,8 @@ flask==3.1.3
 flask-cors==6.0.5
 yt-dlp==2026.11.23
 gunicorn==27.0.1
+# Needed for yt-dlp TLS impersonation (Chrome 131 / Android 14), which
+# makes the YouTube "android" player client work from datacenter IPs
+# without any login or cookies. Pin 0.10.0: newer 0.17.x breaks yt-dlp
+# 2026.11.23's impersonation check (AssertionError in is_supported_target).
+curl-cffi==0.10.0
